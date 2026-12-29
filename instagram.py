@@ -61,7 +61,13 @@ def pubblica_storia(url_video):
     try:
         return chiama("POST", f"{os.environ['IG_USER_ID']}/media_publish", creation_id=contenitore)["id"]
     except Exception as e:
-        raise EsitoIncerto(str(e)) from e
+        try:
+            esito = chiama("GET", contenitore, fields="status_code,status")
+        except Exception as e2:
+            esito = {"status_code": f"stato non leggibile: {e2}"}
+        if esito["status_code"] == "PUBLISHED":
+            return contenitore
+        raise EsitoIncerto(f"{e} (contenitore: {esito.get('status', '')} {esito['status_code']})") from e
 
 
 if __name__ == "__main__":
