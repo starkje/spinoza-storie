@@ -52,7 +52,7 @@ def test_pubblica_storia(monkeypatch):
 
 def test_esito_incerto_non_si_ripete_errore_prima_si(monkeypatch):
     finta(monkeypatch, "media_publish"); s = stato(coda=coda())
-    automatico.pubblica(s, ORA, True, "https://e"); assert s["coda"] == []
+    assert automatico.pubblica(s, ORA, True, "https://e") == ["10-storia"] and s["coda"] == []
     finta(monkeypatch, "77/media"); s = stato(coda=coda())
     automatico.pubblica(s, ORA, True, "https://e"); assert s["coda"][0]["tentativi"] == 1
 

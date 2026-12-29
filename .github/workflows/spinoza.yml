@@ -23,8 +23,8 @@ jobs:
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       IG_USER_ID: "17841400200139362"  # @spinozait, non è un dato segreto
-      # finché la variabile PUBBLICA non vale "si" non esce nulla
-      PUBBLICA: ${{ vars.PUBBLICA }}
+      # attivo; per sospendere, creare la variabile PUBBLICA con valore "no"
+      PUBBLICA: ${{ vars.PUBBLICA || 'si' }}
       CHROME: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4

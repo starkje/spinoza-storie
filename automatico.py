@@ -33,7 +33,7 @@ def prepara(stato):
 
 def pubblica(stato, adesso, davvero, base_url, solo=""):
     """`solo`: id di una battuta da pubblicare anche se l'automazione è spenta."""
-    resto, fatte = [], 0
+    resto, fatte, perse = [], 0, []
     oggi = adesso.astimezone(ZoneInfo("Europe/Rome")).date().isoformat()
     if stato["storie_oggi"][:1] != [oggi]:
         stato["storie_oggi"] = [oggi, 0]
@@ -59,19 +59,23 @@ def pubblica(stato, adesso, davvero, base_url, solo=""):
         except instagram.EsitoIncerto as e:
             print("::warning::da controllare a mano", nome, e)
             stato["storie_oggi"][1] += 1
+            perse.append(nome)
         except Exception as e:
             v["tentativi"] += 1
             print("::warning::non riuscita", nome, e)
             if v["tentativi"] < 3:
                 resto.append(v)
+            else:
+                perse.append(nome)
     stato["coda"] = resto
+    return perse
 
 
 def main(azione):
     stato = json.loads(STATO.read_text()) if STATO.exists() else {}
     for k in ("visti", "coda", "storie_oggi"):
         stato.setdefault(k, [])
-    adesso = datetime.now(timezone.utc)
+    adesso, perse = datetime.now(timezone.utc), []
     try:
         if azione == "prepara":
             nuove = prepara(stato)
@@ -80,13 +84,15 @@ def main(azione):
                 genera.genera(nuove, QUI / "immagini")
             print(len(nuove), "storie in coda")
         else:
-            pubblica(stato, adesso, os.environ.get("PUBBLICA") == "si", os.environ.get("BASE_URL", ""), os.environ.get("SOLO", ""))
+            perse = pubblica(stato, adesso, os.environ.get("PUBBLICA") == "si", os.environ.get("BASE_URL", ""), os.environ.get("SOLO", ""))
     except Exception:
         if azione == "prepara":
             raise  # stato non salvato: il prossimo giro rilegge gli stessi post
         STATO.write_text(json.dumps(stato, ensure_ascii=False, indent=1))
         raise
     STATO.write_text(json.dumps(stato, ensure_ascii=False, indent=1))
+    if perse:  # il giro risulta fallito, così GitHub avvisa per email
+        sys.exit("::error::Storie non uscite: " + ", ".join(perse))
 
 
 if __name__ == "__main__":
