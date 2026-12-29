@@ -1,0 +1,22 @@
+[
+ {
+  "id": "vera",
+  "testo": "La Spagna ha scelto di andare a destra. Magari l'avesse fatto nel 1492. \n[lagiulia]"
+ },
+ {
+  "id": "corta",
+  "testo": "Testo di prova: qui va una battuta breve. [Nome Autore]"
+ },
+ {
+  "id": "media",
+  "testo": "Testo di prova, lunghezza tipica: la premessa riassume la notizia del giorno in una riga. Poi arriva la chiusa. [Nome Autore]"
+ },
+ {
+  "id": "lunga",
+  "testo": "Testo di prova, lunghezza massima di un post classico su X. La premessa si prende tutto lo spazio che può, aggiunge un inciso (questo), cita un ministro, un sottosegretario e perché no l'Unione Europea, e solo alla fine, quando ormai nessuno ci spera più, arriva finalmente la chiusa. [Nome Autore]"
+ },
+ {
+  "id": "risposta",
+  "testo": "@qualcuno questa è una risposta e va scartata"
+ }
+]

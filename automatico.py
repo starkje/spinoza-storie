@@ -1,0 +1,95 @@
+"""Un giro dell'automazione, in due tempi (in mezzo le immagini vanno messe online).
+
+python automatico.py prepara    legge Bluesky, crea le immagini, le mette in coda
+python automatico.py pubblica   pubblica la coda; senza PUBBLICA=si si fa solo una prova
+"""
+import json, os, pathlib, sys
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import genera, instagram, leggi_bluesky
+
+QUI = pathlib.Path(__file__).parent
+STATO = QUI / "stato.json"
+CONFIG = json.loads((QUI / "config.json").read_text())
+
+
+def ore_da(data, adesso):
+    return (adesso - datetime.fromisoformat(data.replace("Z", "+00:00"))) / timedelta(hours=1)
+
+
+def prepara(stato):
+    """Aggiorna `stato` e restituisce le battute nuove da disegnare."""
+    primo_giro = not stato["visti"]
+    letti = [b for b in leggi_bluesky.leggi() if b["id"] not in stato["visti"]]
+    stato["visti"] = (stato["visti"] + [b["id"] for b in letti])[-1000:]
+    if primo_giro:
+        letti = []  # si parte da adesso, senza ripescare l'arretrato
+    nuove = genera.seleziona(letti)
+
+    stato["coda"] += [{**b, "tentativi": 0} for b in nuove]
+    return nuove
+
+
+def pubblica(stato, adesso, davvero, base_url):
+    resto, fatte = [], 0
+    oggi = adesso.astimezone(ZoneInfo("Europe/Rome")).date().isoformat()
+    if stato["storie_oggi"][:1] != [oggi]:
+        stato["storie_oggi"] = [oggi, 0]
+    for v in stato["coda"]:
+        nome = f"{v['id']}-storia"
+        if ore_da(v["data"], adesso) > CONFIG["ore_massime_storia"]:
+            print("scaduta", nome)
+            continue
+        if stato["storie_oggi"][1] >= CONFIG["massimo_storie_al_giorno"]:
+            print("oltre il tetto giornaliero", nome)
+            continue
+        if not davvero:
+            print("prova, non pubblicata:", nome)
+            continue
+        if fatte >= CONFIG["massimo_per_giro"]:
+            resto.append(v)
+            continue
+        fatte += 1
+        try:
+            testo = genera.separa_autore(genera.pulisci(v["testo"]))[0]
+            instagram.pubblica(f"{base_url}/{nome}.jpg", "storia", testo)
+            print("pubblicata", nome)
+            stato["storie_oggi"][1] += 1
+        except instagram.EsitoIncerto as e:
+            print("::warning::da controllare a mano", nome, e)
+            stato["storie_oggi"][1] += 1
+        except Exception as e:
+            v["tentativi"] += 1
+            print("::warning::non riuscita", nome, e)
+            if v["tentativi"] < 3:
+                resto.append(v)
+    stato["coda"] = resto
+
+
+def main(azione):
+    stato = json.loads(STATO.read_text()) if STATO.exists() else {}
+    for k in ("visti", "coda", "storie_oggi"):
+        stato.setdefault(k, [])
+    adesso = datetime.now(timezone.utc)
+    try:
+        if azione == "prepara":
+            nuove = prepara(stato)
+            if nuove:
+                # anche il formato post, pronto da pubblicare a mano
+                genera.genera(nuove, QUI / "immagini")
+            print(len(nuove), "storie in coda")
+        else:
+            pubblica(stato, adesso, os.environ.get("PUBBLICA") == "si", os.environ.get("BASE_URL", ""))
+    except Exception:
+        if azione == "prepara":
+            raise  # stato non salvato: il prossimo giro rilegge gli stessi post
+        STATO.write_text(json.dumps(stato, ensure_ascii=False, indent=1))
+        raise
+    STATO.write_text(json.dumps(stato, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] not in (["prepara"], ["pubblica"]):
+        sys.exit(__doc__)
+    main(sys.argv[1])

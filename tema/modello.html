@@ -1,0 +1,23 @@
+<!doctype html><html lang="it"><meta charset="utf-8">
+<link rel="stylesheet" href="tema.css">
+<body><header><h1>Spinoza</h1><img src="ritratto.png" alt=""></header><main><p id="testo"></p></main><footer><span id="autore"></span><span>@spinozait</span></footer>
+<script>
+async function componi(d){
+  document.body.className = d.formato;
+  const p = document.getElementById('testo'), m = document.querySelector('main');
+  p.textContent = d.testo;
+  document.getElementById('autore').textContent = d.autore || '';
+  await document.fonts.ready;
+  const s = getComputedStyle(m);
+  const h = m.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+  const w = m.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+  for (let px = 68; px >= 36; px -= 2) {
+    p.style.fontSize = px + 'px';
+    if (p.scrollHeight <= h && p.scrollWidth <= w + 1) {
+      const a = document.getElementById('autore');
+      return a.scrollWidth <= a.clientWidth;
+    }
+  }
+  return false;
+}
+</script></body></html>

@@ -1,0 +1,37 @@
+name: Battute su Instagram
+on:
+  schedule:
+    - cron: "7,37 6-22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: spinoza
+jobs:
+  giro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: "17841400200139362"  # @spinozait, non è un dato segreto
+      # finché la variabile PUBBLICA non vale "si" non esce nulla
+      PUBBLICA: ${{ vars.PUBBLICA }}
+      BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/immagini
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python automatico.py prepara
+      - run: |
+          git config user.name spinoza-bot
+          git config user.email bot@users.noreply.github.com
+          mkdir -p immagini
+          git add stato.json immagini
+          git diff --cached --quiet || (git commit -qm "Nuove battute" && git push -q)
+      - run: python instagram.py  # verifica il token
+      - run: python automatico.py pubblica
+      - if: always()
+        run: |
+          git add stato.json
+          git diff --cached --quiet || (git commit -qm "Coda aggiornata" && git push -q)
