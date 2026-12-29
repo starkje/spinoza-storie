@@ -31,7 +31,8 @@ def prepara(stato):
     return nuove
 
 
-def pubblica(stato, adesso, davvero, base_url):
+def pubblica(stato, adesso, davvero, base_url, solo=""):
+    """`solo`: id di una battuta da pubblicare anche se l'automazione è spenta."""
     resto, fatte = [], 0
     oggi = adesso.astimezone(ZoneInfo("Europe/Rome")).date().isoformat()
     if stato["storie_oggi"][:1] != [oggi]:
@@ -44,7 +45,7 @@ def pubblica(stato, adesso, davvero, base_url):
         if stato["storie_oggi"][1] >= CONFIG["massimo_storie_al_giorno"]:
             print("oltre il tetto giornaliero", nome)
             continue
-        if not davvero:
+        if not davvero and v["id"] != solo:
             print("prova, non pubblicata:", nome)
             continue
         if fatte >= CONFIG["massimo_per_giro"]:
@@ -79,7 +80,7 @@ def main(azione):
                 genera.genera(nuove, QUI / "immagini")
             print(len(nuove), "storie in coda")
         else:
-            pubblica(stato, adesso, os.environ.get("PUBBLICA") == "si", os.environ.get("BASE_URL", ""))
+            pubblica(stato, adesso, os.environ.get("PUBBLICA") == "si", os.environ.get("BASE_URL", ""), os.environ.get("SOLO", ""))
     except Exception:
         if azione == "prepara":
             raise  # stato non salvato: il prossimo giro rilegge gli stessi post

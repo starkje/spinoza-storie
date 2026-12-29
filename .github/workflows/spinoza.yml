@@ -7,6 +7,9 @@ on:
       video_prova:
         description: Indirizzo di un video da far elaborare a Instagram, senza pubblicarlo
         required: false
+      solo:
+        description: Id di una sola battuta da pubblicare davvero, anche ad automazione spenta
+        required: false
 permissions:
   contents: write
 concurrency: spinoza
@@ -19,7 +22,6 @@ jobs:
       IG_USER_ID: "17841400200139362"  # @spinozait, non è un dato segreto
       # finché la variabile PUBBLICA non vale "si" non esce nulla
       PUBBLICA: ${{ vars.PUBBLICA }}
-      BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/immagini
       CHROME: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +38,10 @@ jobs:
       - run: python instagram.py "$VIDEO_PROVA"  # verifica il token
         env:
           VIDEO_PROVA: ${{ inputs.video_prova }}
-      - run: python automatico.py pubblica
+      # l'indirizzo con il commit evita che Instagram riceva una copia vecchia dalla cache
+      - run: BASE_URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/immagini" python automatico.py pubblica
+        env:
+          SOLO: ${{ inputs.solo }}
       - if: always()
         run: |
           git add stato.json

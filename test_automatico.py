@@ -71,3 +71,8 @@ def test_tetto_di_sei_storie_al_giorno(monkeypatch):
     s["coda"] = coda(data="2026-12-30T08:00:00Z")
     automatico.pubblica(s, ORA.replace(day=30), True, "https://e")
     assert s["storie_oggi"] == ["2026-12-30", 1]
+
+def test_solo_una_battuta_ad_automazione_spenta(monkeypatch):
+    c = finta(monkeypatch); s = stato(coda=coda() + coda(id="11"))
+    automatico.pubblica(s, ORA, False, "https://e", "11")
+    assert [p["video_url"] for _, x, p in c if x == "77/media"] == ["https://e/11-storia.mp4"]
