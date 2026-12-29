@@ -19,7 +19,8 @@ def chiama(metodo, percorso, **parametri):
             return json.load(risposta)
     except urllib.error.HTTPError as e:
         try:
-            motivo = json.load(e)["error"]["message"]
+            errore = json.load(e)["error"]
+            motivo = " | ".join(str(errore[k]) for k in ("message", "error_user_title", "error_user_msg", "type", "code", "error_subcode") if k in errore)
         except Exception:
             motivo = "nessun dettaglio"
         raise RuntimeError(f"Meta risponde {e.code}: {motivo}") from None
@@ -35,6 +36,11 @@ def verifica():
     except Exception as e:
         sys.exit(f"::error::Il token non funziona. {e}")
     print(f"::notice::Token valido per @{nome}")
+    try:
+        storie = chiama("GET", os.environ["IG_USER_ID"] + "/stories", fields="media_type,timestamp,permalink")["data"]
+        print(f"::notice::Storie online: {len(storie)}", *[f"{x['media_type']} {x['timestamp']} {x.get('permalink')}" for x in storie])
+    except Exception as e:
+        print(f"::warning::Elenco delle storie non disponibile. {e}")
 
 
 def carica_storia(url_video, attesa=10):
