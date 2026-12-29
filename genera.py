@@ -1,12 +1,14 @@
-"""Trasforma le battute di Spinoza in JPEG pronti per Instagram.
+"""Trasforma le battute di Spinoza in post (JPEG) e storie (video fermi e muti).
 
 Uso: python genera.py battute.json cartella_uscita
 battute.json: [{"id": "...", "testo": "...", "data": "2026-12-28", "media": false}]
 """
-import json, os, pathlib, re, sys, unicodedata
+import json, os, pathlib, re, subprocess, sys, unicodedata
+import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
 
 QUI = pathlib.Path(__file__).parent
+CONFIG = json.loads((QUI / "config.json").read_text())
 FORMATI = {"post": (1080, 1350), "storia": (1080, 1920)}
 
 
@@ -59,6 +61,18 @@ def seleziona(battute):
     return scelte
 
 
+def video(png, mp4, secondi):
+    """Un'immagine ferma per `secondi`: Instagram non fa scegliere la durata delle storie immagine."""
+    subprocess.run([
+        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error",
+        "-loop", "1", "-framerate", "30", "-i", str(png), "-t", str(secondi),
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
+        "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "12",
+        "-g", "150", "-bf", "0", "-flags", "+cgop", "-colorspace", "bt709",
+        "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709",
+        "-use_editlist", "0", "-movflags", "+faststart", str(mp4)], check=True)
+
+
 def genera(battute, uscita):
     uscita = pathlib.Path(uscita)
     uscita.mkdir(parents=True, exist_ok=True)
@@ -74,8 +88,15 @@ def genera(battute, uscita):
                 ok = pagina.evaluate("d => componi(d)", {**b, "testo": tipografia(testo), "autore": tipografia(autore), "formato": formato})
                 if not ok:
                     raise RuntimeError(f"Testo o autore di {b['id']} non entrano nel formato {formato}")
-                f = uscita / f"{b['id']}-{formato}.jpg"
-                pagina.screenshot(path=str(f), type="jpeg", quality=93)
+                if formato == "storia":
+                    f = uscita / f"{b['id']}-storia.mp4"
+                    png = f.with_suffix(".png")
+                    pagina.screenshot(path=str(png))
+                    video(png, f, CONFIG["secondi_storia"])
+                    png.unlink()
+                else:
+                    f = uscita / f"{b['id']}-post.jpg"
+                    pagina.screenshot(path=str(f), type="jpeg", quality=93)
                 fatti.append(f)
         browser.close()
     return fatti

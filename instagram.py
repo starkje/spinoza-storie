@@ -1,4 +1,4 @@
-"""Pubblica un'immagine su Instagram (servono IG_TOKEN e IG_USER_ID)."""
+"""Pubblica una storia su Instagram (servono IG_TOKEN e IG_USER_ID)."""
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 API = "https://graph.facebook.com/v25.0/"
@@ -37,25 +37,29 @@ def verifica():
     print(f"::notice::Token valido per @{nome}")
 
 
-def pubblica(url_immagine, formato, testo, attesa=10):
-    utente = os.environ["IG_USER_ID"]
-    # alt_text non è ammesso nelle storie
-    extra = {"media_type": "STORIES"} if formato == "storia" else {"alt_text": testo}
-    contenitore = chiama("POST", f"{utente}/media", image_url=url_immagine, **extra)["id"]
+def carica_storia(url_video, attesa=10):
+    """Fa elaborare il video a Instagram. Finché non si pubblica, non lo vede nessuno."""
+    contenitore = chiama("POST", f"{os.environ['IG_USER_ID']}/media", video_url=url_video, media_type="STORIES")["id"]
     for _ in range(30):
-        stato = chiama("GET", contenitore, fields="status_code")["status_code"]
-        if stato == "FINISHED":
-            break
-        if stato in ("ERROR", "EXPIRED"):
-            raise RuntimeError("Instagram ha rifiutato l'immagine: " + stato)
+        r = chiama("GET", contenitore, fields="status_code,status")
+        if r["status_code"] == "FINISHED":
+            return contenitore
+        if r["status_code"] in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram ha rifiutato il video: {r.get('status', r['status_code'])}")
         time.sleep(attesa)
-    else:
-        raise RuntimeError("Instagram non ha finito di elaborare l'immagine")
+    raise RuntimeError("Instagram non ha finito di elaborare il video")
+
+
+def pubblica_storia(url_video):
+    contenitore = carica_storia(url_video)
     try:
-        return chiama("POST", f"{utente}/media_publish", creation_id=contenitore)["id"]
+        return chiama("POST", f"{os.environ['IG_USER_ID']}/media_publish", creation_id=contenitore)["id"]
     except Exception as e:
         raise EsitoIncerto(str(e)) from e
 
 
 if __name__ == "__main__":
     verifica()
+    if len(sys.argv) > 1 and sys.argv[1]:  # prova di elaborazione, senza pubblicare
+        carica_storia(sys.argv[1])
+        print("::notice::Instagram ha elaborato il video di prova. Non è stato pubblicato.")

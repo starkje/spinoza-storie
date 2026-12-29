@@ -46,7 +46,7 @@ def finta(monkeypatch, rotta=None):
 def test_pubblica_storia(monkeypatch):
     c = finta(monkeypatch); s = stato(coda=coda())
     automatico.pubblica(s, ORA, True, "https://e")
-    assert c[0] == ("POST", "77/media", {"image_url": "https://e/10-storia.jpg", "media_type": "STORIES"})
+    assert c[0] == ("POST", "77/media", {"video_url": "https://e/10-storia.mp4", "media_type": "STORIES"})
     assert c[-1] == ("POST", "77/media_publish", {"creation_id": "c1"}) and s["coda"] == []
 
 def test_esito_incerto_non_si_ripete_errore_prima_si(monkeypatch):
@@ -65,8 +65,8 @@ def test_tetto_di_sei_storie_al_giorno(monkeypatch):
     s = stato(coda=tante)
     for _ in range(3):
         automatico.pubblica(s, ORA, True, "https://e")
-    uscite = [p["image_url"] for _, percorso, p in c if percorso == "77/media"]
-    assert len(uscite) == 6 and all(u.endswith("-storia.jpg") for u in uscite)
+    uscite = [p["video_url"] for _, percorso, p in c if percorso == "77/media"]
+    assert len(uscite) == 6 and all(u.endswith("-storia.mp4") for u in uscite)
     assert s["coda"] == [] and s["storie_oggi"] == ["2026-12-29", 6]
     s["coda"] = coda(data="2026-12-30T08:00:00Z")
     automatico.pubblica(s, ORA.replace(day=30), True, "https://e")

@@ -52,8 +52,7 @@ def pubblica(stato, adesso, davvero, base_url):
             continue
         fatte += 1
         try:
-            testo = genera.separa_autore(genera.pulisci(v["testo"]))[0]
-            instagram.pubblica(f"{base_url}/{nome}.jpg", "storia", testo)
+            instagram.pubblica_storia(f"{base_url}/{nome}.mp4")
             print("pubblicata", nome)
             stato["storie_oggi"][1] += 1
         except instagram.EsitoIncerto as e:
