@@ -7,6 +7,9 @@ on:
       video_prova:
         description: Indirizzo di un video da far elaborare a Instagram, senza pubblicarlo
         required: false
+      diagnosi:
+        description: Scrivi si per i controlli di sola lettura
+        required: false
       solo:
         description: Id di una sola battuta da pubblicare davvero, anche ad automazione spenta
         required: false
@@ -35,6 +38,8 @@ jobs:
           mkdir -p immagini
           git add stato.json immagini
           git diff --cached --quiet || (git commit -qm "Nuove battute" && git push -q)
+      - if: ${{ inputs.diagnosi }}
+        run: python diagnosi.py
       - run: python instagram.py "$VIDEO_PROVA"  # verifica il token
         env:
           VIDEO_PROVA: ${{ inputs.video_prova }}
