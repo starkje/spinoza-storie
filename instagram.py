@@ -8,8 +8,8 @@ class EsitoIncerto(Exception):
     """La pubblicazione è partita ma non se ne conosce l'esito: non va ripetuta."""
 
 
-def chiama(metodo, percorso, **parametri):
-    dati = urllib.parse.urlencode({**parametri, "access_token": os.environ["IG_TOKEN"]})
+def chiama(metodo, percorso, token=None, **parametri):
+    dati = urllib.parse.urlencode({**parametri, "access_token": token or os.environ["IG_TOKEN"]})
     if metodo == "GET":
         r = urllib.request.Request(API + percorso + "?" + dati)
     else:

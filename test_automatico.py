@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import pytest
-import automatico, instagram, leggi_bluesky
+import automatico, facebook, instagram, leggi_bluesky
 
 ORA = datetime(2026, 12, 29, 12, tzinfo=timezone.utc)
 
@@ -8,7 +8,7 @@ def b(i, testo, data="2026-12-29T11:00:00.000Z"):
     return {"id": i, "testo": testo, "data": data, "media": False}
 
 def stato(**k):
-    return {"visti": ["1"], "coda": [], "storie_oggi": [], **k}
+    return {"visti": ["1"], "coda": [], "storie_oggi": [], "coda_fb": [], "storie_fb": [], **k}
 
 @pytest.fixture
 def bsky(monkeypatch):
@@ -77,3 +77,18 @@ def test_solo_una_battuta_ad_automazione_spenta(monkeypatch):
     c = finta(monkeypatch); s = stato(coda=coda() + coda(id="11"))
     automatico.pubblica(s, ORA, False, "https://e", "11")
     assert [p["video_url"] for _, x, p in c if x == "77/media"] == ["https://e/11-storia.mp4"]
+
+def test_facebook_ha_una_coda_sua(monkeypatch):
+    usciti = []
+    monkeypatch.setattr(facebook, "pubblica_storia", lambda f: usciti.append(f.name))
+    s = stato(coda=coda(), coda_fb=coda())
+    assert automatico.pubblica(s, ORA, True, "", fb=True) == []
+    assert usciti == ["10-storia.mp4"] and s["coda_fb"] == [] and len(s["coda"]) == 1
+    assert s["storie_fb"] == ["2026-12-29", 1] and s["storie_oggi"] == []
+
+def test_facebook_fallito_non_blocca_e_riprova(monkeypatch):
+    def rotta(f): raise RuntimeError("no")
+    monkeypatch.setattr(facebook, "pubblica_storia", rotta)
+    s = stato(coda_fb=coda())
+    automatico.pubblica(s, ORA, True, "", fb=True)
+    assert s["coda_fb"][0]["tentativi"] == 1

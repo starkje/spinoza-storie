@@ -7,7 +7,7 @@ import json, os, pathlib, sys
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import genera, instagram, leggi_bluesky
+import facebook, genera, instagram, leggi_bluesky
 
 QUI = pathlib.Path(__file__).parent
 STATO = QUI / "stato.json"
@@ -27,22 +27,24 @@ def prepara(stato):
         letti = []  # si parte da adesso, senza ripescare l'arretrato
     nuove = genera.seleziona(letti)
 
-    stato["coda"] += [{**b, "tentativi": 0} for b in nuove]
+    for coda in ("coda", "coda_fb"):
+        stato[coda] += [{**b, "tentativi": 0} for b in nuove]
     return nuove
 
 
-def pubblica(stato, adesso, davvero, base_url, solo=""):
-    """`solo`: id di una battuta da pubblicare anche se l'automazione è spenta."""
+def pubblica(stato, adesso, davvero, base_url, solo="", fb=False):
+    """`solo`: id di una battuta da pubblicare anche se l'automazione è spenta. `fb`: la Pagina, con coda e conteggio suoi."""
+    coda, conto = ("coda_fb", "storie_fb") if fb else ("coda", "storie_oggi")
     resto, fatte, perse = [], 0, []
     oggi = adesso.astimezone(ZoneInfo("Europe/Rome")).date().isoformat()
-    if stato["storie_oggi"][:1] != [oggi]:
-        stato["storie_oggi"] = [oggi, 0]
-    for v in stato["coda"]:
-        nome = f"{v['id']}-storia"
+    if stato[conto][:1] != [oggi]:
+        stato[conto] = [oggi, 0]
+    for v in stato[coda]:
+        nome = f"{v['id']}-storia" + (" (facebook)" if fb else "")
         if ore_da(v["data"], adesso) > CONFIG["ore_massime_storia"]:
             print("scaduta", nome)
             continue
-        if stato["storie_oggi"][1] >= CONFIG["massimo_storie_al_giorno"]:
+        if stato[conto][1] >= CONFIG["massimo_storie_al_giorno"]:
             print("oltre il tetto giornaliero", nome)
             continue
         if not davvero and v["id"] != solo:
@@ -53,12 +55,15 @@ def pubblica(stato, adesso, davvero, base_url, solo=""):
             continue
         fatte += 1
         try:
-            instagram.pubblica_storia(f"{base_url}/{nome}.mp4")
+            if fb:
+                facebook.pubblica_storia(QUI / "immagini" / f"{v['id']}-storia.mp4")
+            else:
+                instagram.pubblica_storia(f"{base_url}/{v['id']}-storia.mp4")
             print("pubblicata", nome)
-            stato["storie_oggi"][1] += 1
+            stato[conto][1] += 1
         except instagram.EsitoIncerto as e:
             print("::warning::da controllare a mano", nome, e)
-            stato["storie_oggi"][1] += 1
+            stato[conto][1] += 1
             perse.append(nome)
         except Exception as e:
             v["tentativi"] += 1
@@ -67,13 +72,13 @@ def pubblica(stato, adesso, davvero, base_url, solo=""):
                 resto.append(v)
             else:
                 perse.append(nome)
-    stato["coda"] = resto
+    stato[coda] = resto
     return perse
 
 
 def main(azione):
     stato = json.loads(STATO.read_text()) if STATO.exists() else {}
-    for k in ("visti", "coda", "storie_oggi"):
+    for k in ("visti", "coda", "storie_oggi", "coda_fb", "storie_fb"):
         stato.setdefault(k, [])
     adesso, perse = datetime.now(timezone.utc), []
     try:
@@ -84,7 +89,9 @@ def main(azione):
                 genera.genera(nuove, QUI / "immagini")
             print(len(nuove), "storie in coda")
         else:
-            perse = pubblica(stato, adesso, os.environ.get("PUBBLICA") == "si", os.environ.get("BASE_URL", ""), os.environ.get("SOLO", ""))
+            davvero = os.environ.get("PUBBLICA") == "si"
+            perse = pubblica(stato, adesso, davvero, os.environ.get("BASE_URL", ""), os.environ.get("SOLO", ""))
+            perse += pubblica(stato, adesso, davvero and facebook.attivo(), "", fb=True)
     except Exception:
         if azione == "prepara":
             raise  # stato non salvato: il prossimo giro rilegge gli stessi post

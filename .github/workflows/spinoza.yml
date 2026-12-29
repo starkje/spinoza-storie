@@ -23,6 +23,8 @@ jobs:
     env:
       IG_TOKEN: ${{ secrets.IG_TOKEN }}
       IG_USER_ID: "17841400200139362"  # @spinozait, non è un dato segreto
+      FB_TOKEN: ${{ secrets.FB_TOKEN }}  # se manca, Facebook resta spento
+      FB_PAGE_ID: "30787454425"  # Pagina Spinoza.it
       # attivo; per sospendere, creare la variabile PUBBLICA con valore "no"
       PUBBLICA: ${{ vars.PUBBLICA || 'si' }}
       CHROME: /usr/bin/google-chrome
@@ -43,6 +45,8 @@ jobs:
       - run: python instagram.py "$VIDEO_PROVA"  # verifica il token
         env:
           VIDEO_PROVA: ${{ inputs.video_prova }}
+      - run: python facebook.py
+        continue-on-error: true
       # l'indirizzo con il commit evita che Instagram riceva una copia vecchia dalla cache
       - run: BASE_URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/immagini" python automatico.py pubblica
         env:
