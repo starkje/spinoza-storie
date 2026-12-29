@@ -47,9 +47,26 @@
   "3n5dicmtpdp22",
   "3n5fy6kke2f22",
   "3n5px4xaxgn2g",
-  "3n5ryxdz4os25"
+  "3n5ryxdz4os25",
+  "3muwj6p3nnc2b",
+  "3mvaojxpwuy2f"
  ],
- "coda": [],
+ "coda": [
+  {
+   "id": "3muwj6p3nnc2b",
+   "testo": "Ottime notizie: i prossimi Indiana Jones saranno di nuovo ambientati in Germania.\n[fdecollibus]",
+   "data": "2026-09-07T12:30:41.656Z",
+   "media": false,
+   "tentativi": 0
+  },
+  {
+   "id": "3mvaojxpwuy2f",
+   "testo": "Trump: \"Se non votate, andrete all'inferno\". Oh, questa sì che è una legge elettorale efficace!\n[il mago di floz]",
+   "data": "2026-09-11T13:33:06.056Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_oggi": [
   "2026-12-29",
   0
