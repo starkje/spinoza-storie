@@ -65,9 +65,10 @@ def video(png, mp4, secondi):
     """Un'immagine ferma per `secondi`: Instagram non fa scegliere la durata delle storie immagine."""
     subprocess.run([
         imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error",
-        "-loop", "1", "-framerate", "30", "-i", str(png), "-t", str(secondi),
+        "-loop", "1", "-framerate", "30", "-i", str(png),
+        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(secondi),  # audio muto
         "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
-        "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "12",
+        "-c:a", "aac", "-b:a", "128k", "-c:v", "libx264", "-preset", "slow", "-tune", "stillimage", "-crf", "12",
         "-g", "150", "-bf", "0", "-flags", "+cgop", "-colorspace", "bt709",
         "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709",
         "-use_editlist", "0", "-movflags", "+faststart", str(mp4)], check=True)

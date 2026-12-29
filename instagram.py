@@ -56,18 +56,25 @@ def carica_storia(url_video, attesa=10):
     raise RuntimeError("Instagram non ha finito di elaborare il video")
 
 
-def pubblica_storia(url_video):
+def pubblica_storia(url_video, attese=(30, 45, 0)):
+    """Dopo un errore riprova con lo stesso contenitore, ma solo se Meta conferma che non è uscito."""
     contenitore = carica_storia(url_video)
-    try:
-        return chiama("POST", f"{os.environ['IG_USER_ID']}/media_publish", creation_id=contenitore)["id"]
-    except Exception as e:
+    for attesa in attese:
+        try:
+            return chiama("POST", f"{os.environ['IG_USER_ID']}/media_publish", creation_id=contenitore)["id"]
+        except Exception as e:
+            errore = e
+        time.sleep(attesa)
         try:
             esito = chiama("GET", contenitore, fields="status_code,status")
-        except Exception as e2:
-            esito = {"status_code": f"stato non leggibile: {e2}"}
+        except Exception as e:
+            raise EsitoIncerto(f"{errore} (stato non leggibile: {e})") from errore
         if esito["status_code"] == "PUBLISHED":
             return contenitore
-        raise EsitoIncerto(f"{e} (contenitore: {esito.get('status', '')} {esito['status_code']})") from e
+        print("::warning::pubblicazione respinta", errore, esito)
+        if esito["status_code"] != "FINISHED":
+            break
+    raise EsitoIncerto(str(errore)) from errore
 
 
 if __name__ == "__main__":

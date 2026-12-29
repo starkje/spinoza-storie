@@ -35,6 +35,7 @@ def test_prova_non_chiama_instagram(monkeypatch):
 
 def finta(monkeypatch, rotta=None):
     monkeypatch.setenv("IG_USER_ID", "77")
+    monkeypatch.setattr(instagram.time, "sleep", lambda s: None)
     chiamate = []
     def f(metodo, percorso, **p):
         chiamate.append((metodo, percorso, p))
