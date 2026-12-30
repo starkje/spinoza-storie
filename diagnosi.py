@@ -24,3 +24,18 @@ prova("account", lambda: chiama("GET", IG, fields="username,name,media_count"))
 prova("tipo", lambda: chiama("GET", IG, fields="account_type"))
 prova("limite", lambda: chiama("GET", IG + "/content_publishing_limit", fields="quota_usage,config"))
 prova("ultimo post", lambda: [(m["media_type"], m["timestamp"]) for m in chiama("GET", IG + "/media", fields="media_type,timestamp", limit=5)["data"]])
+
+
+def pagina():
+    """Storie e bacheca della Pagina: le battute devono stare solo tra le storie."""
+    from facebook import token_pagina
+    p, t = os.environ["FB_PAGE_ID"], token_pagina()
+    storie = chiama("GET", p + "/stories", token=t)["data"]
+    post = chiama("GET", p + "/published_posts", token=t, fields="created_time,status_type,application{name}", limit=4)["data"]
+    video = chiama("GET", p + "/videos", token=t, fields="created_time,published", limit=3)["data"]
+    return {"storie": [(s.get("status"), s.get("creation_time"), s.get("url")) for s in storie],
+            "bacheca": [(x["created_time"], x.get("status_type"), x.get("application", {}).get("name")) for x in post],
+            "video": [(x["created_time"], x.get("published")) for x in video]}
+
+
+prova("pagina", pagina)
