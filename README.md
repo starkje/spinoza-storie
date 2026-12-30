@@ -10,3 +10,5 @@ Legge le battute di [spinozait.bsky.social](https://bsky.app/profile/spinozait.b
 - `immagini/` contiene ogni battuta in formato storia e in formato post, da pubblicare a mano.
 
 Il carattere in `tema/` è Gelasio, con la licenza in `tema/LICENSE`.
+
+`follower.yml` legge una volta al giorno il numero di follower e lo registra in `follower.csv`, sul ramo `dati-follower`. Non pubblica nulla.

@@ -1,0 +1,33 @@
+name: Follower di Instagram
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: follower
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: "17841400200139362"
+    steps:
+      - uses: actions/checkout@v4
+      # i numeri stanno su un ramo a parte, per non intralciare i giri delle storie
+      - run: |
+          git config --global user.name spinoza-bot
+          git config --global user.email bot@users.noreply.github.com
+          if [ -n "$(git ls-remote origin refs/heads/dati-follower)" ]; then
+            git fetch -q --depth 1 origin dati-follower
+            git worktree add -B dati-follower dati FETCH_HEAD
+          else
+            git worktree add --detach dati
+            cd dati && git checkout -q --orphan dati-follower && git rm -rfq .
+          fi
+      - run: python3 follower.py dati/follower.csv
+      - run: |
+          cd dati
+          git add follower.csv
+          git diff --cached --quiet || (git commit -qm "Follower" && git push -q origin dati-follower)
