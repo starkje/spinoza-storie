@@ -50,14 +50,31 @@
   "3muwj6p3nnc2b",
   "3mvaojxpwuy2f",
   "3n5ryxdz4os25",
-  "3n5t664swit2q"
+  "3n5t664swit2q",
+  "3n5ukzuuc762g"
  ],
- "coda": [],
+ "coda": [
+  {
+   "id": "3n5ukzuuc762g",
+   "testo": "Se gli Usa lanciassero davvero bombe intelligenti, cadrebbero sulla Casa Bianca.\n[rostokkio]",
+   "data": "2026-12-30T06:45:12.579Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_oggi": [
   "2026-12-30",
   0
  ],
- "coda_fb": [],
+ "coda_fb": [
+  {
+   "id": "3n5ukzuuc762g",
+   "testo": "Se gli Usa lanciassero davvero bombe intelligenti, cadrebbero sulla Casa Bianca.\n[rostokkio]",
+   "data": "2026-12-30T06:45:12.579Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_fb": [
   "2026-12-30",
   0
