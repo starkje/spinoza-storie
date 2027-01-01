@@ -56,30 +56,14 @@
   "3n5yba6e4js22",
   "3n626pgfzz325"
  ],
- "coda": [
-  {
-   "id": "3n626pgfzz325",
-   "testo": "Evidentemente le armi non dovevano arrivare all'Ucraina perché servivano tutte ai miei vicini a mezzanotte.\n[comagirl00]",
-   "data": "2027-01-01T12:20:35.425Z",
-   "media": false,
-   "tentativi": 0
-  }
- ],
+ "coda": [],
  "storie_oggi": [
   "2027-01-01",
-  0
+  1
  ],
- "coda_fb": [
-  {
-   "id": "3n626pgfzz325",
-   "testo": "Evidentemente le armi non dovevano arrivare all'Ucraina perché servivano tutte ai miei vicini a mezzanotte.\n[comagirl00]",
-   "data": "2027-01-01T12:20:35.425Z",
-   "media": false,
-   "tentativi": 0
-  }
- ],
+ "coda_fb": [],
  "storie_fb": [
   "2027-01-01",
-  0
+  1
  ]
 }
