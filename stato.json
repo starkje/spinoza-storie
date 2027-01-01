@@ -57,30 +57,14 @@
   "3n626pgfzz325",
   "3n62mwv5ekj26"
  ],
- "coda": [
-  {
-   "id": "3n62mwv5ekj26",
-   "testo": "Per il secondo anno consecutivo Mattarella fa il suo discorso in piedi. Sta prendendo la rincorsa. \n[enzofilia]",
-   "data": "2027-01-01T16:35:18.137Z",
-   "media": false,
-   "tentativi": 0
-  }
- ],
+ "coda": [],
  "storie_oggi": [
   "2027-01-01",
-  1
+  2
  ],
- "coda_fb": [
-  {
-   "id": "3n62mwv5ekj26",
-   "testo": "Per il secondo anno consecutivo Mattarella fa il suo discorso in piedi. Sta prendendo la rincorsa. \n[enzofilia]",
-   "data": "2027-01-01T16:35:18.137Z",
-   "media": false,
-   "tentativi": 0
-  }
- ],
+ "coda_fb": [],
  "storie_fb": [
   "2027-01-01",
-  1
+  2
  ]
 }
