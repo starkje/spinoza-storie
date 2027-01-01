@@ -55,14 +55,31 @@
   "3n5vhc7x7ku2c",
   "3n5yba6e4js22",
   "3n626pgfzz325",
-  "3n62mwv5ekj26"
+  "3n62mwv5ekj26",
+  "3n62uqsivvt2q"
  ],
- "coda": [],
+ "coda": [
+  {
+   "id": "3n62uqsivvt2q",
+   "testo": "Rai e Mediaset osservano un minuto di silenzio per ricordare le vittime di Crans-Montana. Per quelle di Gaza lo stanno facendo da tre anni. \n[luce so fusa]",
+   "data": "2027-01-01T18:55:03.965Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_oggi": [
   "2027-01-01",
   2
  ],
- "coda_fb": [],
+ "coda_fb": [
+  {
+   "id": "3n62uqsivvt2q",
+   "testo": "Rai e Mediaset osservano un minuto di silenzio per ricordare le vittime di Crans-Montana. Per quelle di Gaza lo stanno facendo da tre anni. \n[luce so fusa]",
+   "data": "2027-01-01T18:55:03.965Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_fb": [
   "2027-01-01",
   2
