@@ -56,14 +56,31 @@
   "3n5yba6e4js22",
   "3n626pgfzz325",
   "3n62mwv5ekj26",
-  "3n62uqsivvt2q"
+  "3n62uqsivvt2q",
+  "3n63qy4gvfe2t"
  ],
- "coda": [],
+ "coda": [
+  {
+   "id": "3n63qy4gvfe2t",
+   "testo": "Usa e Israele attaccano di nuovo l'Iran. Devono aver finito il giro.\n[comagirl00]",
+   "data": "2027-01-02T03:20:14.040Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_oggi": [
   "2027-01-01",
   3
  ],
- "coda_fb": [],
+ "coda_fb": [
+  {
+   "id": "3n63qy4gvfe2t",
+   "testo": "Usa e Israele attaccano di nuovo l'Iran. Devono aver finito il giro.\n[comagirl00]",
+   "data": "2027-01-02T03:20:14.040Z",
+   "media": false,
+   "tentativi": 0
+  }
+ ],
  "storie_fb": [
   "2027-01-01",
   3
